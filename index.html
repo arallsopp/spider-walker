@@ -42,7 +42,7 @@ h2{margin:0 0 8px;font-size:22px;line-height:1.2}dialog p,li{margin:0 0 10px}ol{
 <div class="row"><button id="play">Pause</button><button id="stand" aria-pressed="false">Hold body still</button><button id="see" aria-pressed="false">Hide rider</button><button id="view">Side view</button><button id="reset">Reset</button></div>
 <div class="sl"><label for="speed">Speed<input id="speed" type="range" min="-100" max="100" value="40"></label><label for="crank">Turn the crank<input id="crank" type="range" min="0" max="360" value="0"></label><label for="apart">Pull apart<input id="apart" type="range" min="0" max="100" value="0"></label></div>
 </div></footer>
-<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">About</h2><p>This is a modern render of a 3DS project completed in Nottingham as part of a fine art installation.</p><h2>How it walks</h2>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh" tabindex="-1" autofocus style="outline:0">About</h2><p>This is a modern render of a 3DS project completed in Nottingham as part of a fine art installation.</p><h2>How it walks</h2>
 <ol><li>The rider pedals. Two chain stages gear the pedals down, so five turns of the pedals make one turn of the leg cranks. That makes it slow, but light enough to push.</li>
 <li>Two cross shafts, joined by a third chain, turn eight cranks in step. Each crank carries a link whose slot slides on a fixed post, so the link swings as it rises and falls.</li>
 <li>Four links hold up each leg frame, so the frames stay level. The coral and teal frames take turns: one stands and pushes back while the other lifts and reaches forward.</li></ol>
@@ -1238,7 +1238,7 @@ $('view').onclick=()=>{side=(side+1)%4;$('view').textContent=names[side];aim()};
 $('reset').onclick=()=>{ang=0;apart=0;still=bare=false;pick=null;side=0;$('apart').value=0;$('speed').value=40;$('stand').setAttribute('aria-pressed',false);$('see').setAttribute('aria-pressed',false);$('view').textContent=names[0];looks();aim()};
 $('crank').oninput=e=>{mode=0;play();ang=Math.floor(ang/360)*360+Math.min(359.99,+e.target.value);dirty=true};
 $('apart').oninput=e=>{const was=apart;apart=e.target.value/100;const s=(8300+apart*2600)/(8300+was*2600);cam.position.sub(ctl.target).multiplyScalar(s);ctl.target.z+=(apart-was)*600;cam.position.add(ctl.target);dirty=true};
-$('how').onclick=()=>$('dlg').showModal();$('shut').onclick=()=>$('dlg').close();
+$('how').onclick=()=>{$('dlg').showModal();$('dlg').scrollTop=0};$('shut').onclick=()=>$('dlg').close();
 const ray=new THREE.Raycaster;let dn=null;
 cv.addEventListener('pointerdown',e=>{dn=e.isPrimary?[e.clientX,e.clientY]:null});
 cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>7)return;dn=null;const b=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);
