@@ -1195,8 +1195,8 @@ const label=n=>{const b=n.replace(/\[\d\]/,'');for(const[k,v]of[['crankshaft','C
 const away=(p)=>{const n=p.n,x=p.r[0],s=x<0?-1:1,o=[0,0,0];
  if(p.o==='rider')o[2]=1250;else if(p.o==='seat')o[2]=850;
  else if(p.o==='body_frame'){o[2]=350;if(/guard/.test(n))o[0]=/left/.test(n)?-900:900}
- else if(/^coral_(frame|legs|pads)/.test(n)){o[2]=-250;if(p.o==='leg')o[0]=s*500}
- else if(/^teal_(frame|legs|pads)/.test(n)){o[2]=-600;if(p.o==='leg')o[0]=s*500}
+ else if(/^coral_(frame|legs|pads)/.test(n)){o[2]=-250}
+ else if(/^teal_(frame|legs|pads)/.test(n)){o[2]=-850}
  else if(/link/.test(n))o[0]=s*(D.rock?450:/teal/.test(n)?200:420);else if(/^rollers/.test(n)){o[0]=s*(Math.abs(x)<320?200:420);o[2]=180}
  else if(/^pedal/.test(n))o[1]=-600,o[2]=250;else if(/brake/.test(n))o[1]=450;
  return new THREE.Vector3(...o)};
@@ -1212,7 +1212,7 @@ let ang=0,mode=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1,still=f
 const mix=(a,i,j,f,pos,quat)=>{pos.fromArray(a,i*7).lerp(v2.fromArray(a,j*7),f);quat.fromArray(a,i*7+3).slerp(q2.fromArray(a,j*7+3),f)};
 const XAX=new THREE.Vector3(1,0,0),pose=()=>{const turn=Math.floor(ang/360),x=(ang-turn*360)/360*N,i=Math.floor(x)%N,j=(i+1)%N,f=x-Math.floor(x);
  for(const m of P){const p=m.userData.p;if(p.y){const h=((ang*12/360)%1+1)%1*36,a=Math.floor(h)%36;mix(p.y,a,(a+1)%36,h-Math.floor(h),m.position,m.quaternion)}else if(p.k){m.position.fromArray(p.r);m.quaternion.fromArray(p.r,3);q1.setFromAxisAngle(XAX,ang*p.k*Math.PI/180);v1.fromArray(p.z);m.position.sub(v1).applyQuaternion(q1).add(v1);m.quaternion.premultiply(q1)}else if(p.a)mix(p.a,i,j,f,m.position,m.quaternion);else{m.position.fromArray(p.r);m.quaternion.fromArray(p.r,3)}m.position.addScaledVector(m.userData.off,apart)}
- const lift=apart*600;
+ const lift=apart*850;
  if(still){walker.position.set(0,0,LIFT+lift);walker.quaternion.identity();marks.position.set(0,0,0)}
  else{const g=D.ground,t=D.turn;v1.fromArray(g,i*7);v2.fromArray(g,j*7);if(j===0)v2.add(new THREE.Vector3(...t));v1.lerp(v2,f);
   walker.quaternion.fromArray(g,i*7+3).slerp(q2.fromArray(g,j*7+3),f);
@@ -1222,7 +1222,7 @@ const XAX=new THREE.Vector3(1,0,0),pose=()=>{const turn=Math.floor(ang/360),x=(a
  $('crank').value=Math.round(ang-turn*360);
  if(!pick){const c=D.feet[Math.round(x)%N];say(apart>.02?'Pulled apart. Tap a part for its name.':still?'Body held still, feet clear of the floor':legs?'Four legs stand while four step':c>2?'Standing on the coral legs':c<2?'Standing on the teal legs':'Weight passing from one set of legs to the other')}};
 const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true};
-const aim=()=>{const a=stage.clientWidth/Math.max(1,stage.clientHeight),base=[[.72,-.78,.42],[1,0,.06],[0,-1,.08],[0,-.02,1]][side],d=(8300+apart*2600)*Math.max(1,.9/a);ctl.target.set(0,0,1080+apart*600);cam.position.set(...base).normalize().multiplyScalar(d).add(ctl.target);ctl.update();dirty=true};
+const aim=()=>{const a=stage.clientWidth/Math.max(1,stage.clientHeight),base=[[.72,-.78,.42],[1,0,.06],[0,-1,.08],[0,-.02,1]][side],d=(8300+apart*4200)*Math.max(1,.9/a);ctl.target.set(0,0,1080+apart*780);cam.position.set(...base).normalize().multiplyScalar(d).add(ctl.target);ctl.update();dirty=true};
 const names=['Side view','Front view','Top view','Angled view'];
 const looks=()=>{document.documentElement.dataset.look=legs?'legs':'mechanism';$('lm').setAttribute('aria-pressed',!legs);$('ll').setAttribute('aria-pressed',legs);for(const a of document.querySelectorAll('#ver a'))a.href=a.href.split('#')[0]+(legs?'#legs':'');marks.material.color.set(legs?0x6b7a82:0x7d9192);floor.material.opacity=legs?.34:.24;
  for(const m of P){const p=m.userData.p,M=m.material,rider=p.o==='rider',thin=rider?(legs?.3:.42):!legs&&/^guard/.test(p.n)?.22:1,own=!legs&&!rider;
@@ -1237,7 +1237,7 @@ $('see').onclick=e=>{bare=!bare;e.currentTarget.setAttribute('aria-pressed',bare
 $('view').onclick=()=>{side=(side+1)%4;$('view').textContent=names[side];aim()};
 $('reset').onclick=()=>{ang=0;apart=0;still=bare=false;pick=null;side=0;$('apart').value=0;$('speed').value=40;$('stand').setAttribute('aria-pressed',false);$('see').setAttribute('aria-pressed',false);$('view').textContent=names[0];looks();aim()};
 $('crank').oninput=e=>{mode=0;play();ang=Math.floor(ang/360)*360+Math.min(359.99,+e.target.value);dirty=true};
-$('apart').oninput=e=>{const was=apart;apart=e.target.value/100;const s=(8300+apart*2600)/(8300+was*2600);cam.position.sub(ctl.target).multiplyScalar(s);ctl.target.z+=(apart-was)*600;cam.position.add(ctl.target);dirty=true};
+$('apart').oninput=e=>{const was=apart;apart=e.target.value/100;const s=(8300+apart*4200)/(8300+was*4200);cam.position.sub(ctl.target).multiplyScalar(s);ctl.target.z+=(apart-was)*780;cam.position.add(ctl.target);dirty=true};
 $('how').onclick=()=>{$('dlg').showModal();$('dlg').scrollTop=0};$('shut').onclick=()=>$('dlg').close();
 const ray=new THREE.Raycaster;let dn=null;
 cv.addEventListener('pointerdown',e=>{dn=e.isPrimary?[e.clientX,e.clientY]:null});
